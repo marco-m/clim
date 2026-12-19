@@ -4,37 +4,37 @@ import (
 	"testing"
 
 	"github.com/marco-m/clim"
-	"github.com/marco-m/rosina"
+	"github.com/marco-m/rosina/assert"
 )
 
 func TestPosArgsRequiredSuccess(t *testing.T) {
 	cli, err := clim.NewTop("bang", "bang head")
-	rosina.AssertNoError(t, err)
+	assert.NoError(t, err, "NewTop")
 
 	var positionals []string
 	err = cli.AddPosArgs(&positionals,
 		clim.Pair{"NAME", "Name of the foos (required)"},
 		clim.Pair{"COUNT", "How many foos (required)"})
-	rosina.AssertNoError(t, err)
+	assert.NoError(t, err, "AddPosArgs")
 
 	_, err = cli.Parse([]string{"mangos", "7"})
-	rosina.AssertNoError(t, err)
+	assert.NoError(t, err, "Parse")
 	// Yes, the first implementation is almost cheating.
 	want := []string{"mangos", "7"}
-	rosina.AssertDeepEqual(t, positionals, want, "positionals")
+	assert.DeepEqual(t, positionals, want, "positionals")
 }
 
 func TestCannotAddPosArgAfterSubCommand(t *testing.T) {
 	cli, err := clim.NewTop("bang", "bang head")
-	rosina.AssertNoError(t, err)
+	assert.NoError(t, err, "NewTop")
 
 	_, err = clim.NewSub(cli, "sub", "I am a subcommand A")
-	rosina.AssertNoError(t, err)
+	assert.NoError(t, err, "NewSub")
 
 	var positionals []string
 	err = cli.AddPosArgs(&positionals, clim.Pair{"NAME", "Name of the foos"})
-	rosina.AssertErrorContains(t, err,
-		"bang: already have subcommands; cannot have also pos args")
+	assert.ErrorContains(t, err,
+		"bang: already have subcommands; cannot have also pos args", "AddPosArgs")
 }
 
 func TestAddPosArgFailure(t *testing.T) {
@@ -46,11 +46,11 @@ func TestAddPosArgFailure(t *testing.T) {
 
 	test := func(t *testing.T, tc testCase) {
 		cli, err := clim.NewTop("bang", "bang head")
-		rosina.AssertNoError(t, err)
+		assert.NoError(t, err, "NewTop")
 
 		var positionals []string
 		err = cli.AddPosArgs(&positionals, tc.pairs...)
-		rosina.AssertErrorContains(t, err, tc.want)
+		assert.ErrorContains(t, err, tc.want, "AddPosArgs")
 	}
 
 	testCases := []testCase{

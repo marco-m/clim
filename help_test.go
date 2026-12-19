@@ -4,7 +4,7 @@ import (
 	"testing"
 
 	"github.com/marco-m/clim"
-	"github.com/marco-m/rosina"
+	"github.com/marco-m/rosina/assert"
 )
 
 func TestSimpleHelp(t *testing.T) {
@@ -15,7 +15,7 @@ func TestSimpleHelp(t *testing.T) {
 	}
 	var args Args
 	cli, err := clim.NewTop("bang", "bangs head against wall")
-	rosina.AssertNoError(t, err)
+	assert.NoError(t, err, "NewTop")
 
 	err = cli.AddFlags(
 		&clim.Flag{
@@ -37,7 +37,7 @@ func TestSimpleHelp(t *testing.T) {
 			Long:  "dry-run",
 			Help:  "Enable dry-run",
 		})
-	rosina.AssertNoError(t, err)
+	assert.NoError(t, err, "AddFlags")
 
 	want := `bang -- bangs head against wall
 
@@ -54,8 +54,8 @@ Options:
 
 	_, err = cli.Parse([]string{"-h"})
 
-	rosina.AssertErrorIs(t, err, clim.ErrHelp)
-	rosina.AssertErrorContains(t, err, want)
+	assert.ErrorIs(t, err, clim.ErrHelp, "Parse")
+	assert.ErrorContains(t, err, want, "Parse")
 }
 
 func TestHelpOfRequiredFlag(t *testing.T) {
@@ -63,7 +63,7 @@ func TestHelpOfRequiredFlag(t *testing.T) {
 	var level int
 
 	cli, err := clim.NewTop("bang", "bang head")
-	rosina.AssertNoError(t, err)
+	assert.NoError(t, err, "NewTop")
 
 	err = cli.AddFlags(
 		&clim.Flag{
@@ -77,7 +77,7 @@ func TestHelpOfRequiredFlag(t *testing.T) {
 			Value: clim.Int(&level, 5),
 			Long:  "level",
 		})
-	rosina.AssertNoError(t, err)
+	assert.NoError(t, err, "AddFlags")
 
 	want := `bang -- bang head
 
@@ -93,8 +93,8 @@ Options:
 
 	_, err = cli.Parse([]string{"-h"})
 
-	rosina.AssertErrorIs(t, err, clim.ErrHelp)
-	rosina.AssertErrorContains(t, err, want)
+	assert.ErrorIs(t, err, clim.ErrHelp, "Parse")
+	assert.ErrorContains(t, err, want, "Parse")
 }
 
 func TestHelpOfOptionalFields(t *testing.T) {
@@ -118,7 +118,7 @@ Options:
 `
 
 	cli, err := clim.NewTop("bang", "bang head")
-	rosina.AssertNoError(t, err)
+	assert.NoError(t, err, "NewTop")
 
 	cli.SetDescription("this is the description")
 	cli.SetExamples(`
@@ -129,29 +129,29 @@ This is the last line of the example.`)
 
 	_, err = cli.Parse([]string{"-h"})
 
-	rosina.AssertErrorIs(t, err, clim.ErrHelp)
-	rosina.AssertTextEqual(t, err.Error(), want, "help message")
+	assert.ErrorIs(t, err, clim.ErrHelp, "Parse")
+	assert.Equal(t, err.Error(), want, "help message")
 }
 
 func TestSubCommandNilParent(t *testing.T) {
 	_, err := clim.NewSub(nil, "sub", "one-line")
-	rosina.AssertErrorContains(t, err, "parent cli cannot be nil")
+	assert.ErrorContains(t, err, "parent cli cannot be nil", "NewSub")
 }
 
 func TestSubCommandEmptyName(t *testing.T) {
 	cli, err := clim.NewTop("top", "top one-line")
-	rosina.AssertNoError(t, err)
+	assert.NoError(t, err, "NewTop")
 
 	_, err = clim.NewSub(cli, "", "one-line")
-	rosina.AssertErrorContains(t, err, "cli name cannot be empty")
+	assert.ErrorContains(t, err, "cli name cannot be empty", "NewSub")
 }
 
 func TestHelpSubCommandsOneLevel(t *testing.T) {
 	cli, err := clim.NewTop("bang", "bangs head against wall")
-	rosina.AssertNoError(t, err)
+	assert.NoError(t, err, "NewTop")
 
 	_, err = clim.NewSub(cli, "sub", "I am a subcommand")
-	rosina.AssertNoError(t, err)
+	assert.NoError(t, err, "NewSub")
 
 	want := `bang -- bangs head against wall
 
@@ -167,19 +167,19 @@ Options:
 `
 	_, err = cli.Parse([]string{"-h"})
 
-	rosina.AssertErrorIs(t, err, clim.ErrHelp)
-	rosina.AssertDeepEqual(t, err.Error(), want, "error text")
+	assert.ErrorIs(t, err, clim.ErrHelp, "Parse")
+	assert.DeepEqual(t, err.Error(), want, "error text")
 }
 
 func TestHelpSubCommandsTwoLevels(t *testing.T) {
 	cli, err := clim.NewTop("bang", "bangs head against wall")
-	rosina.AssertNoError(t, err)
+	assert.NoError(t, err, "NewTop")
 
 	sub1, err := clim.NewSub(cli, "sub1", "I am a subcommand at level 1")
-	rosina.AssertNoError(t, err)
+	assert.NoError(t, err, "NewSub")
 
 	_, err = clim.NewSub(sub1, "sub2", "I am a subcommand at level 2")
-	rosina.AssertNoError(t, err)
+	assert.NoError(t, err, "NewSub")
 
 	want := `bang sub1 sub2 -- I am a subcommand at level 2
 
@@ -191,25 +191,25 @@ Options:
 `
 	_, err = cli.Parse([]string{"sub1", "sub2", "-h"})
 
-	rosina.AssertErrorIs(t, err, clim.ErrHelp)
-	rosina.AssertDeepEqual(t, err.Error(), want, "error text")
+	assert.ErrorIs(t, err, clim.ErrHelp, "Parse")
+	assert.DeepEqual(t, err.Error(), want, "error text")
 }
 
 func TestHelpSubCommandsGroup(t *testing.T) {
 	cli, err := clim.NewTop("bang", "bangs head against wall")
-	rosina.AssertNoError(t, err)
+	assert.NoError(t, err, "NewTop")
 
 	subCliA, err := clim.NewSub(cli, "sub-A", "I am subcommand A")
-	rosina.AssertNoError(t, err)
+	assert.NoError(t, err, "NewSub")
 
 	subCliB, err := clim.NewSub(cli, "sub-B", "I am subcommand B")
-	rosina.AssertNoError(t, err)
+	assert.NoError(t, err, "NewSub")
 
 	err = cli.AddGroup("group 1", subCliA)
-	rosina.AssertNoError(t, err)
+	assert.NoError(t, err, "AddGroup")
 
 	err = cli.AddGroup("group 2", subCliB)
-	rosina.AssertNoError(t, err)
+	assert.NoError(t, err, "AddGroup")
 
 	want := `bang -- bangs head against wall
 
@@ -231,8 +231,8 @@ Options:
 `
 	_, err = cli.Parse([]string{"-h"})
 
-	rosina.AssertErrorIs(t, err, clim.ErrHelp)
-	rosina.AssertDeepEqual(t, err.Error(), want, "error text")
+	assert.ErrorIs(t, err, clim.ErrHelp, "Parse")
+	assert.DeepEqual(t, err.Error(), want, "error text")
 }
 
 func TestPosArgsRequiredHelpTake1(t *testing.T) {
@@ -252,18 +252,18 @@ Positional arguments:
 `
 
 	cli, err := clim.NewTop("bang", "bang head")
-	rosina.AssertNoError(t, err)
+	assert.NoError(t, err, "NewTop")
 
 	var positionals []string
 	err = cli.AddPosArgs(&positionals,
 		clim.Pair{"COUNT", "How many foos (required)"},
 		clim.Pair{"NAME", "Name of the foos (required)"},
 		clim.Pair{"COLOR...", "One or more colors (required)"})
-	rosina.AssertNoError(t, err)
+	assert.NoError(t, err, "AddPosArgs")
 
 	_, err = cli.Parse([]string{"-h"})
-	rosina.AssertErrorIs(t, err, clim.ErrHelp)
-	rosina.AssertDeepEqual(t, err.Error(), want, "help message")
+	assert.ErrorIs(t, err, clim.ErrHelp, "Parse")
+	assert.DeepEqual(t, err.Error(), want, "help message")
 }
 
 // func TestPosArgsSimpleHelp(t *testing.T) {
@@ -286,10 +286,10 @@ Positional arguments:
 // 		Value: clim.String(&foos, ""),
 // 		Name:  "NAME", Help: "Name of the foos", Required: true,
 // 	})
-// 	rosina.AssertNoError(t, err)
+// 	assert.NoError(t, err)
 
 // 	_, err = cli.Parse([]string{"-h"})
 
-// 	rosina.AssertErrorIs(t, err, clim.ErrHelp)
-// 	rosina.AssertDeepEqual(t, err.Error(), want, "help message")
+// 	assert.ErrorIs(t, err, clim.ErrHelp)
+// 	assert.DeepEqual(t, err.Error(), want, "help message")
 // }

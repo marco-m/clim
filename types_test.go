@@ -6,7 +6,7 @@ import (
 	"time"
 
 	"github.com/marco-m/clim"
-	"github.com/marco-m/rosina"
+	"github.com/marco-m/rosina/assert"
 )
 
 func TestParseIntSuccess(t *testing.T) {
@@ -19,17 +19,17 @@ func TestParseIntSuccess(t *testing.T) {
 	test := func(t *testing.T, tc testCase) {
 		var count int
 		cli, err := clim.NewTop("bang", "bangs head against wall")
-		rosina.AssertNoError(t, err)
+		assert.NoError(t, err, "NewTop")
 
 		err = cli.AddFlags(&clim.Flag{
 			Value: clim.Int(&count, 3),
 			Short: "c", Long: "count",
 		})
-		rosina.AssertNoError(t, err)
+		assert.NoError(t, err, "AddFlags")
 
 		_, err = cli.Parse(tc.args)
-		rosina.AssertNoError(t, err)
-		rosina.AssertEqual(t, count, tc.want, "count")
+		assert.NoError(t, err, "Parse")
+		assert.Equal(t, count, tc.want, "count")
 	}
 
 	testCases := []testCase{
@@ -70,17 +70,17 @@ func TestParseIntFailure(t *testing.T) {
 	test := func(t *testing.T, tc testCase) {
 		var count int
 		cli, err := clim.NewTop("bang", "bangs head against wall")
-		rosina.AssertNoError(t, err)
+		assert.NoError(t, err, "NewTop")
 
 		err = cli.AddFlags(&clim.Flag{
 			Value: clim.Int(&count, 3),
 			Short: "c", Long: "count",
 		})
-		rosina.AssertNoError(t, err)
+		assert.NoError(t, err, "AddFlags")
 
 		_, err = cli.Parse(tc.args)
-		rosina.AssertErrorIs(t, err, clim.ErrParse)
-		rosina.AssertErrorContains(t, err, tc.wantErr)
+		assert.ErrorIs(t, err, clim.ErrParse, "Parse")
+		assert.ErrorContains(t, err, tc.wantErr, "Parse")
 	}
 
 	testCases := []testCase{
@@ -104,34 +104,35 @@ func TestParseIntFailure(t *testing.T) {
 func TestParseIntSliceSuccess(t *testing.T) {
 	var pippos []int
 	cli, err := clim.NewTop("bang", "bangs head against wall")
-	rosina.AssertNoError(t, err)
+	assert.NoError(t, err, "NewTop")
 
 	err = cli.AddFlags(&clim.Flag{
 		Value: clim.IntSlice(&pippos, []int{10}),
 		Short: "p", Long: "pippos",
 	})
-	rosina.AssertNoError(t, err)
+	assert.NoError(t, err, "AddFlags")
 
 	_, err = cli.Parse([]string{"--pippos=1,2,3"})
-	rosina.AssertNoError(t, err)
-	rosina.AssertDeepEqual(t, pippos, []int{1, 2, 3}, "pippos")
+	assert.NoError(t, err, "Parse")
+	assert.DeepEqual(t, pippos, []int{1, 2, 3}, "pippos")
 }
 
 func TestParseIntSliceFailure(t *testing.T) {
 	var pippos []int
 	cli, err := clim.NewTop("bang", "bangs head against wall")
-	rosina.AssertNoError(t, err)
+	assert.NoError(t, err, "NewTop")
 
 	err = cli.AddFlags(&clim.Flag{
 		Value: clim.IntSlice(&pippos, nil),
 		Short: "p", Long: "pippos",
 	})
-	rosina.AssertNoError(t, err)
+	assert.NoError(t, err, "AddFlags")
 
 	_, err = cli.Parse([]string{"--pippos=a,b,c"})
-	rosina.AssertErrorIs(t, err, clim.ErrParse)
-	rosina.AssertErrorContains(t, err,
-		`setting "--pippos=a,b,c": could not parse "a" as int (strconv.Atoi: parsing "a": invalid syntax)`)
+	assert.ErrorIs(t, err, clim.ErrParse, "Parse")
+	assert.ErrorContains(t, err,
+		`setting "--pippos=a,b,c": could not parse "a" as int (strconv.Atoi: parsing "a": invalid syntax)`,
+		"Parse")
 }
 
 func TestParseFloatSuccess(t *testing.T) {
@@ -237,17 +238,17 @@ func TestParseString(t *testing.T) {
 	test := func(t *testing.T, tc testCase) {
 		var fruit string
 		cli, err := clim.NewTop("bang", "bangs head against wall")
-		rosina.AssertNoError(t, err)
+		assert.NoError(t, err, "NewTop")
 
 		err = cli.AddFlags(&clim.Flag{
 			Value: clim.String(&fruit, "banana"),
 			Short: "f", Long: "fruit",
 		})
-		rosina.AssertNoError(t, err)
+		assert.NoError(t, err, "AddFlags")
 
 		_, err = cli.Parse(tc.args)
-		rosina.AssertNoError(t, err)
-		rosina.AssertEqual(t, fruit, tc.want, "fruit")
+		assert.NoError(t, err, "Parse")
+		assert.Equal(t, fruit, tc.want, "fruit")
 	}
 
 	testCases := []testCase{
@@ -281,17 +282,17 @@ func TestParseString(t *testing.T) {
 func TestParseStringSliceSuccess(t *testing.T) {
 	var mickeys []string
 	cli, err := clim.NewTop("bang", "bangs head against wall")
-	rosina.AssertNoError(t, err)
+	assert.NoError(t, err, "NewTop")
 
 	err = cli.AddFlags(&clim.Flag{
 		Value: clim.StringSlice(&mickeys, []string{"x"}),
 		Short: "m", Long: "mickeys",
 	})
-	rosina.AssertNoError(t, err)
+	assert.NoError(t, err, "AddFlags")
 
 	_, err = cli.Parse([]string{"--mickeys=a,b,c"})
-	rosina.AssertNoError(t, err)
-	rosina.AssertDeepEqual(t, mickeys, []string{"a", "b", "c"}, "mickeys")
+	assert.NoError(t, err, "Parse")
+	assert.DeepEqual(t, mickeys, []string{"a", "b", "c"}, "mickeys")
 }
 
 func TestParseBoolSuccess(t *testing.T) {
@@ -304,17 +305,17 @@ func TestParseBoolSuccess(t *testing.T) {
 	test := func(t *testing.T, tc testCase) {
 		var sliced bool
 		cli, err := clim.NewTop("bang", "bangs head against wall")
-		rosina.AssertNoError(t, err)
+		assert.NoError(t, err, "NewTop")
 
 		err = cli.AddFlags(&clim.Flag{
 			Value: clim.Bool(&sliced, false),
 			Short: "s", Long: "sliced",
 		})
-		rosina.AssertNoError(t, err)
+		assert.NoError(t, err, "AddFlags")
 
 		_, err = cli.Parse(tc.args)
-		rosina.AssertNoError(t, err)
-		rosina.AssertEqual(t, sliced, tc.want, "sliced")
+		assert.NoError(t, err, "Parse")
+		assert.Equal(t, sliced, tc.want, "sliced")
 	}
 
 	testCases := []testCase{
@@ -360,17 +361,17 @@ func TestParseBoolFailure(t *testing.T) {
 	test := func(t *testing.T, tc testCase) {
 		var sliced bool
 		cli, err := clim.NewTop("bang", "bangs head against wall")
-		rosina.AssertNoError(t, err)
+		assert.NoError(t, err, "NewTop")
 
 		err = cli.AddFlags(&clim.Flag{
 			Value: clim.Bool(&sliced, false),
 			Short: "s", Long: "sliced",
 		})
-		rosina.AssertNoError(t, err)
+		assert.NoError(t, err, "AddFlags")
 
 		_, err = cli.Parse(tc.args)
-		rosina.AssertErrorIs(t, err, clim.ErrParse)
-		rosina.AssertErrorContains(t, err, tc.wantErr)
+		assert.ErrorIs(t, err, clim.ErrParse, "Parse")
+		assert.ErrorContains(t, err, tc.wantErr, "Parse")
 	}
 
 	testCases := []testCase{
@@ -389,34 +390,34 @@ func TestParseBoolFailure(t *testing.T) {
 func TestParseDurationSuccess(t *testing.T) {
 	var timeout time.Duration
 	cli, err := clim.NewTop("bang", "bangs head against wall")
-	rosina.AssertNoError(t, err)
+	assert.NoError(t, err, "NewTop")
 
 	err = cli.AddFlags(&clim.Flag{
 		Value: clim.Duration(&timeout, 0),
 		Long:  "timeout",
 	})
-	rosina.AssertNoError(t, err)
+	assert.NoError(t, err, "AddFlags")
 
 	_, err = cli.Parse([]string{"--timeout=32m4ms"})
-	rosina.AssertNoError(t, err)
-	rosina.AssertEqual(t, timeout, 32*time.Minute+4*time.Millisecond, "timeout")
+	assert.NoError(t, err, "Parse")
+	assert.Equal(t, timeout, 32*time.Minute+4*time.Millisecond, "timeout")
 }
 
 func TestParseDurationFailure(t *testing.T) {
 	var timeout time.Duration
 	cli, err := clim.NewTop("bang", "bangs head against wall")
-	rosina.AssertNoError(t, err)
+	assert.NoError(t, err, "NewTop")
 
 	err = cli.AddFlags(&clim.Flag{
 		Value: clim.Duration(&timeout, 0),
 		Long:  "timeout",
 	})
-	rosina.AssertNoError(t, err)
+	assert.NoError(t, err, "AddFlags")
 
 	_, err = cli.Parse([]string{"--timeout=78"})
-	rosina.AssertErrorIs(t, err, clim.ErrParse)
-	rosina.AssertErrorContains(t, err,
-		`setting "--timeout=78": time: missing unit in duration "78"`)
+	assert.ErrorIs(t, err, clim.ErrParse, "Parse")
+	assert.ErrorContains(t, err,
+		`setting "--timeout=78": time: missing unit in duration "78"`, "Parse")
 }
 
 func TestParseLogLevelSuccess(t *testing.T) {

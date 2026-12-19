@@ -11,6 +11,7 @@ import (
 
 	"github.com/marco-m/clim"
 	"github.com/marco-m/rosina"
+	"github.com/marco-m/rosina/assert"
 )
 
 func TestFlatRun(t *testing.T) {
@@ -21,10 +22,10 @@ func TestFlatRun(t *testing.T) {
 	readReset := rosina.InterceptOutput(t, &os.Stdout)
 
 	err := mainErr([]string{})
-	rosina.AssertNoError(t, err)
+	assert.NoError(t, err, "main")
 
 	out := readReset()
-	rosina.AssertTextEqual(t, out, want, "stdout")
+	assert.Equal(t, out, want, "stdout")
 }
 
 func TestFlatCliHelp(t *testing.T) {
@@ -55,12 +56,12 @@ Options:
  For more information, see https://www.example.org/
 `
 	err := mainErr([]string{"-h"})
-	rosina.AssertErrorIs(t, err, clim.ErrHelp)
-	rosina.AssertTextEqual(t, err.Error(), want, "error message")
+	assert.ErrorIs(t, err, clim.ErrHelp, "mainErr")
+	assert.Equal(t, err.Error(), want, "error message")
 }
 
 func TestFlatCliWrongInvocation(t *testing.T) {
 	want := `unrecognized flag "--foobar"`
 	err := mainErr([]string{"--foobar"})
-	rosina.AssertErrorContains(t, err, want)
+	assert.ErrorContains(t, err, want, "mainErr")
 }

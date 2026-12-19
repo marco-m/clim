@@ -6,6 +6,7 @@ import (
 
 	"github.com/marco-m/clim"
 	"github.com/marco-m/rosina"
+	"github.com/marco-m/rosina/assert"
 )
 
 func TestFoo(t *testing.T) {
@@ -15,15 +16,15 @@ func TestFoo(t *testing.T) {
 	readReset := rosina.InterceptOutput(t, &os.Stdout)
 
 	err := mainErr([]string{"foo"})
-	rosina.AssertNoError(t, err)
+	assert.NoError(t, err, "mainErr")
 
 	out := readReset()
-	rosina.AssertEqual(t, out, want, "stdout")
+	assert.Equal(t, out, want, "stdout")
 }
 
 func TestBar(t *testing.T) {
 	err := mainErr([]string{"bar"})
-	rosina.AssertErrorContains(t, err, "expected a command")
+	assert.ErrorContains(t, err, "expected a command", "mainErr")
 }
 
 func TestBarList(t *testing.T) {
@@ -33,10 +34,10 @@ func TestBarList(t *testing.T) {
 	readReset := rosina.InterceptOutput(t, &os.Stdout)
 
 	err := mainErr([]string{"bar", "list", "--foo=A"})
-	rosina.AssertNoError(t, err)
+	assert.NoError(t, err, "mainErr")
 
 	out := readReset()
-	rosina.AssertTextEqual(t, out, want, "stdout")
+	assert.Equal(t, out, want, "stdout")
 }
 
 func TestBarMove(t *testing.T) {
@@ -46,14 +47,14 @@ func TestBarMove(t *testing.T) {
 	readReset := rosina.InterceptOutput(t, &os.Stdout)
 
 	err := mainErr([]string{"bar", "move", "--foo=A", "--id=3"})
-	rosina.AssertNoError(t, err)
+	assert.NoError(t, err, "mainErr")
 
 	out := readReset()
-	rosina.AssertTextEqual(t, out, want, "stdout")
+	assert.Equal(t, out, want, "stdout")
 }
 
 func TestCliParseError(t *testing.T) {
 	err := mainErr([]string{"hello"})
-	rosina.AssertErrorIs(t, err, clim.ErrParse)
-	rosina.AssertErrorContains(t, err, `unrecognized command "hello"`)
+	assert.ErrorIs(t, err, clim.ErrParse, "mainErr")
+	assert.ErrorContains(t, err, `unrecognized command "hello"`, "mainErr")
 }

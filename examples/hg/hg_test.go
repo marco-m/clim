@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"github.com/marco-m/rosina"
+	"github.com/marco-m/rosina/assert"
 )
 
 func TestClone(t *testing.T) {
@@ -13,10 +14,10 @@ func TestClone(t *testing.T) {
 	readReset := rosina.InterceptOutput(t, &os.Stdout)
 
 	err := mainErr([]string{"clone"})
-	rosina.AssertNoError(t, err)
+	assert.NoError(t, err, "mainErr")
 
 	out := readReset()
-	rosina.AssertEqual(t, out, want, "stdout")
+	assert.Equal(t, out, want, "stdout")
 }
 
 func TestInit(t *testing.T) {
@@ -25,10 +26,10 @@ func TestInit(t *testing.T) {
 	readReset := rosina.InterceptOutput(t, &os.Stdout)
 
 	err := mainErr([]string{"init"})
-	rosina.AssertNoError(t, err)
+	assert.NoError(t, err, "mainErr")
 
 	out := readReset()
-	rosina.AssertEqual(t, out, want, "stdout")
+	assert.Equal(t, out, want, "stdout")
 }
 
 func TestIncoming(t *testing.T) {
@@ -37,10 +38,10 @@ func TestIncoming(t *testing.T) {
 	readReset := rosina.InterceptOutput(t, &os.Stdout)
 
 	err := mainErr([]string{"incoming"})
-	rosina.AssertNoError(t, err)
+	assert.NoError(t, err, "mainErr")
 
 	out := readReset()
-	rosina.AssertEqual(t, out, want, "stdout")
+	assert.Equal(t, out, want, "stdout")
 }
 
 func TestOutgoing(t *testing.T) {
@@ -49,8 +50,8 @@ func TestOutgoing(t *testing.T) {
 	readReset := rosina.InterceptOutput(t, &os.Stdout)
 
 	err := mainErr([]string{"outgoing"})
-	rosina.AssertNoError(t, err)
+	assert.NoError(t, err, "mainErr")
 
 	out := readReset()
-	rosina.AssertEqual(t, out, want, "stdout")
+	assert.Equal(t, out, want, "stdout")
 }
